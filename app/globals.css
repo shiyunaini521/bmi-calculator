@@ -1,0 +1,38 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background: linear-gradient(145deg, #1a0533 0%, #2d0a5e 40%, #0d1a3a 100%);
+  min-height: 100vh;
+}
+
+.bmi-value {
+  font-family: 'Orbitron', monospace;
+  text-shadow: 0 0 30px currentColor;
+}
+
+.glow-btn {
+  box-shadow: 0 4px 24px rgba(180, 60, 255, 0.5);
+  transition: box-shadow 0.2s, transform 0.1s;
+}
+.glow-btn:hover {
+  box-shadow: 0 6px 32px rgba(200, 80, 255, 0.75);
+}
+.glow-btn:active {
+  transform: scale(0.98);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 180, 255, 0.2);
+  box-shadow: 0 8px 40px rgba(180, 60, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.progress-gradient {
+  background: linear-gradient(90deg, #74d7ff 0%, #7effa3 28%, #ffe97e 60%, #ff7eb3 100%);
+}
