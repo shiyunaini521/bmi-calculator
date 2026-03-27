@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BMI 体重指数计算器 · 诗韵享瘦</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      background: linear-gradient(145deg, #1a0533 0%, #2d0a5e 40%, #0d1a3a 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 30px 16px 60px;
+    }
+
+    /* ── Stars bg ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 20% 30%, rgba(255,182,255,.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 60% 15%, rgba(200,180,255,.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 80% 50%, rgba(255,200,255,.4) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 40% 70%, rgba(180,200,255,.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 10% 80%, rgba(255,180,220,.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 90%, rgba(200,220,255,.3) 0%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .header, .card, .ref-section, .footer { position: relative; z-index: 1; }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .header .brand {
+      font-size: 13px;
+      color: #e4a4f0;
+      letter-spacing: 3px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 0 20px rgba(220,120,255,.8);
+    }
+    .header p {
+      font-size: 12px;
+      color: #a78cc0;
+      margin-top: 6px;
+      letter-spacing: 1px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: rgba(255,255,255,.07);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,180,255,.2);
+      border-radius: 24px;
+      padding: 28px 22px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 8px 40px rgba(180,60,255,.2), inset 0 1px 0 rgba(255,255,255,.1);
+    }
+
+    /* ── Inputs ── */
+    .input-group { margin-bottom: 16px; }
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      color: #c09de0;
+      margin-bottom: 6px;
+      letter-spacing: 1px;
+    }
+    .input-row {
+      display: flex;
+      align-items: center;
+      background: rgba(255,255,255,.06);
+      border: 1.5px solid rgba(220,150,255,.3);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .input-row:focus-within {
+      border-color: rgba(240,130,255,.8);
+      box-shadow: 0 0 16px rgba(220,80,255,.3);
+    }
+    .input-row input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 14px 16px;
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff;
+      background: transparent;
+    }
+    .input-row input::placeholder { color: rgba(255,255,255,.2); }
+    .input-row .unit {
+      padding: 0 16px 0 4px;
+      font-size: 14px;
+      color: rgba(220,160,255,.6);
+    }
+
+    /* ── Button ── */
+    .btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(90deg, #d45cff, #8b5cf6);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      margin-top: 8px;
+      letter-spacing: 2px;
+      box-shadow: 0 4px 24px rgba(180,60,255,.5);
+      transition: opacity .2s, transform .1s, box-shadow .2s;
+    }
+    .btn:hover { box-shadow: 0 6px 32px rgba(200,80,255,.7); }
+    .btn:active { opacity: .85; transform: scale(.98); }
+
+    /* ── Result ── */
+    .result { display: none; margin-top: 28px; text-align: center; }
+
+    .bmi-number {
+      font-family: 'Orbitron', 'Courier New', monospace;
+      font-size: 72px;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 8px;
+      text-shadow: 0 0 30px currentColor;
+    }
+    .bmi-label {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 22px;
+      letter-spacing: 2px;
+    }
+
+    /* ── Progress Bar ── */
+    .bar-wrap {
+      position: relative;
+      height: 10px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #74d7ff 0%, #7effa3 28%, #ffe97e 60%, #ff7eb3 100%);
+      margin-bottom: 6px;
+      box-shadow: 0 0 12px rgba(180,100,255,.3);
+    }
+    .bar-marker {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 18px;
+      height: 18px;
+      background: #fff;
+      border: 3px solid #d45cff;
+      border-radius: 50%;
+      transition: left .5s ease;
+      box-shadow: 0 0 10px rgba(212,92,255,.8);
+    }
+    .bar-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: rgba(200,180,255,.6);
+      margin-bottom: 22px;
+    }
+
+    /* ── BMI Table ── */
+    .bmi-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 22px;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .bmi-table th {
+      background: rgba(180,100,255,.15);
+      color: #d8a4f8;
+      font-weight: 600;
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(200,150,255,.15);
+    }
+    .bmi-table td {
+      padding: 10px 12px;
+      border-top: 1px solid rgba(255,255,255,.06);
+      color: rgba(255,255,255,.7);
+    }
+    .bmi-table tr.active td {
+      background: rgba(212,92,255,.15);
+      font-weight: 700;
+      color: #f0a8ff;
+    }
+    .dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+      box-shadow: 0 0 6px currentColor;
+    }
+
+    /* ── CTA ── */
+    .cta {
+      background: rgba(255,180,255,.07);
+      border: 1px solid rgba(220,130,255,.25);
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 13px;
+      color: rgba(255,220,255,.85);
+      line-height: 1.7;
+      text-align: left;
+    }
+    .cta strong { color: #f0a8ff; }
+
+    /* QR Code */
+    .qr-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 14px;
+      background: rgba(255,255,255,.05);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .qr-wrap img {
+      width: 70px;
+      height: 70px;
+      border-radius: 8px;
+      border: 2px solid rgba(220,130,255,.4);
+      object-fit: cover;
+    }
+    .qr-wrap .qr-text { flex: 1; font-size: 12px; color: rgba(220,180,255,.8); line-height: 1.6; }
+    .qr-wrap .qr-text strong { color: #f0a8ff; font-size: 13px; }
+
+    /* ── Reference Cards ── */
+    .ref-section {
+      margin-top: 24px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .ref-title {
+      font-size: 12px;
+      color: rgba(200,160,255,.7);
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 10px;
+      letter-spacing: 2px;
+    }
+    .ref-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .ref-card {
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(220,150,255,.15);
+      border-radius: 14px;
+      padding: 12px 6px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+    .ref-card .icon { font-size: 20px; margin-bottom: 4px; }
+    .ref-card .cat { font-size: 12px; font-weight: 700; color: #e8d0ff; }
+    .ref-card .range { font-size: 10px; color: rgba(200,160,255,.6); margin-top: 3px; }
+
+    /* ── Footer ── */
+    .footer {
+      margin-top: 28px;
+      font-size: 11px;
+      color: rgba(180,140,220,.4);
+      text-align: center;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="brand">✦ 诗韵享瘦 ✦</div>
+    <h1>BMI 体重指数计算</h1>
+    <p>中国成人标准 · 科学评估你的体重状态</p>
+  </div>
+
+  <!-- Main Card -->
+  <div class="card">
+    <div class="input-group">
+      <label>身  高</label>
+      <div class="input-row">
+        <input type="number" id="height" placeholder="160" min="100" max="250" />
+        <span class="unit">cm</span>
+      </div>
+    </div>
+    <div class="input-group">
+      <label>体  重</label>
+      <div class="input-row">
+        <input type="number" id="weight" placeholder="55" min="20" max="300" />
+        <span class="unit">kg</span>
+      </div>
+    </div>
+    <button class="btn" onclick="calculate()">立 即 计 算 →</button>
+
+    <!-- Result -->
+    <div class="result" id="result">
+      <div class="bmi-number" id="bmiNumber">—</div>
+      <div class="bmi-label" id="bmiLabel">—</div>
+
+      <div class="bar-wrap">
+        <div class="bar-marker" id="marker"></div>
+      </div>
+      <div class="bar-labels">
+        <span>偏瘦</span><span>正常</span><span>超重</span><span>肥胖</span>
+      </div>
+
+      <table class="bmi-table" id="bmiTable">
+        <tr>
+          <th>分类</th><th>BMI 范围</th><th>建议</th>
+        </tr>
+        <tr data-cat="thin">
+          <td><span class="dot" style="background:#74d7ff;color:#74d7ff"></span>偏瘦</td>
+          <td>＜ 18.5</td><td>增重补营养</td>
+        </tr>
+        <tr data-cat="normal">
+          <td><span class="dot" style="background:#7effa3;color:#7effa3"></span>正常</td>
+          <td>18.5 – 23.9</td><td>保持健康习惯</td>
+        </tr>
+        <tr data-cat="overweight">
+          <td><span class="dot" style="background:#ffe97e;color:#ffe97e"></span>超重</td>
+          <td>24 – 27.9</td><td>控制饮食+运动</td>
+        </tr>
+        <tr data-cat="obese">
+          <td><span class="dot" style="background:#ff7eb3;color:#ff7eb3"></span>肥胖</td>
+          <td>≥ 28</td><td>系统减脂干预</td>
+        </tr>
+      </table>
+
+      <!-- CTA + QR -->
+      <div class="cta">
+        <strong>💬 诗韵说：</strong><span id="ctaText"></span>
+        <div class="qr-wrap">
+          <img src="qrcode.jpg" alt="扫码添加微信" id="qrImg"
+               onerror="this.style.display='none';document.getElementById('qrPlaceholder').style.display='flex'" />
+          <div id="qrPlaceholder" style="display:none;width:70px;height:70px;background:rgba(220,130,255,.1);border:2px dashed rgba(220,130,255,.4);border-radius:8px;align-items:center;justify-content:center;font-size:11px;color:rgba(220,160,255,.6);text-align:center;flex-shrink:0;">二维码<br/>待上传</div>
+          <div class="qr-text">
+            <strong>📲 扫码加诗韵微信</strong><br/>
+            三胎宝妈亲身验证<br/>
+            0节食 · 0药物 · 0反弹<br/>
+            <span style="color:#f0a8ff">21天减脂营等你来 →</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reference Cards -->
+  <div class="ref-section">
+    <div class="ref-title">— 中国成人 BMI 标准参照 —</div>
+    <div class="ref-cards">
+      <div class="ref-card"><div class="icon">🔵</div><div class="cat">偏瘦</div><div class="range">＜ 18.5</div></div>
+      <div class="ref-card"><div class="icon">🟢</div><div class="cat">正常</div><div class="range">18.5–23.9</div></div>
+      <div class="ref-card"><div class="icon">🟡</div><div class="cat">超重</div><div class="range">24–27.9</div></div>
+      <div class="ref-card"><div class="icon">🔴</div><div class="cat">肥胖</div><div class="range">≥ 28</div></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    BMI = 体重(kg) ÷ 身高²(m²) · 数据基于中国卫生部标准<br/>
+    © 诗韵享瘦 · 三胎宝妈产后轻松恢复身材
+  </div>
+
+  <script>
+    const CTA_MAP = {
+      thin: {
+        color: "#74d7ff",
+        text: "你目前偏瘦，重点是增肌塑形、补充营养。健康的好身材是吃出来的！",
+        label: "🔵 偏瘦"
+      },
+      normal: {
+        color: "#7effa3",
+        text: "恭喜你，体重在健康范围！想要更紧致、更有线条感？21天减脂塑形营帮你升级！",
+        label: "🟢 正常"
+      },
+      overweight: {
+        color: "#ffe97e",
+        text: "已进入超重区间，别担心！三胎宝妈诗韵产后3个月轻松减回来，方法对了，你也可以！",
+        label: "🟡 超重"
+      },
+      obese: {
+        color: "#ff7eb3",
+        text: "体重需要系统干预，0节食、0药物的科学方案比你想象中有效。迈出第一步，扫码找我！",
+        label: "🔴 肥胖"
+      }
+    };
+
+    function getBMICat(bmi) {
+      if (bmi < 18.5) return "thin";
+      if (bmi < 24)   return "normal";
+      if (bmi < 28)   return "overweight";
+      return "obese";
+    }
+
+    function bmiToPercent(bmi) {
+      return Math.min(Math.max((bmi - 14) / (36 - 14) * 100, 2), 98);
+    }
+
+    function calculate() {
+      const h = parseFloat(document.getElementById("height").value);
+      const w = parseFloat(document.getElementById("weight").value);
+      if (!h || !w || h < 50 || h > 250 || w < 10 || w > 500) {
+        alert("请输入合理的身高（cm）和体重（kg）");
+        return;
+      }
+      const bmi = w / ((h / 100) ** 2);
+      const cat = getBMICat(bmi);
+      const info = CTA_MAP[cat];
+
+      document.getElementById("bmiNumber").textContent = bmi.toFixed(1);
+      document.getElementById("bmiNumber").style.color = info.color;
+      document.getElementById("bmiLabel").textContent = info.label;
+      document.getElementById("bmiLabel").style.color = info.color;
+      document.getElementById("marker").style.left = bmiToPercent(bmi) + "%";
+
+      document.querySelectorAll("#bmiTable tr[data-cat]").forEach(tr => {
+        tr.classList.toggle("active", tr.dataset.cat === cat);
+      });
+
+      document.getElementById("ctaText").textContent = info.text;
+      document.getElementById("result").style.display = "block";
+      document.getElementById("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    document.addEventListener("keydown", e => { if (e.key === "Enter") calculate(); });
+  </script>
+</body>
+</html>
